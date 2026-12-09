@@ -163,13 +163,42 @@ function carousel(){
   function sync(){const position=Math.abs(track.scrollLeft);prev.disabled=position<2;next.disabled=position>=track.scrollWidth-track.clientWidth-2}
   track.onscroll=sync;const observer=new ResizeObserver(sync);observer.observe(track);cleanup.push(()=>observer.disconnect());sync();
 }
+function steelFrameDrawing(){
+  // Axonometric coordinates follow the frame footprint in the project drawing.
+  const project=(x,y,z)=>[11+370*x+255*y,391+147*x-93*y-z];
+  const members=[];
+  function beam(a,b){
+    const start=project(...a),end=project(...b);
+    members.push('M'+start.map(v=>v.toFixed(2)).join(' ')+'L'+end.map(v=>v.toFixed(2)).join(' '));
+  }
+  for(let i=0;i<=10;i++) beam([i/10,0,0],[i/10,1,0]);
+  for(let j=0;j<=8;j++) beam([0,j/8,0],[1,j/8,0]);
+  // Raised seating rows with shorter returns at the stair end.
+  for(let row=0;row<3;row++){
+    const front=(4+row)/8,back=front+1/8,height=18*(row+1);
+    for(const y of [front,back]){
+      for(let i=0;i<=10;i++){
+        const z=height-(i>=9?9:0);
+        beam([i/10,y,0],[i/10,y,z]);
+        if(i<10) beam([i/10,y,z],[(i+1)/10,y,z]);
+        if(i===9) beam([.9,y,z],[.9,y,height]);
+      }
+    }
+    for(let i=0;i<=10;i++){
+      const z=height-(i>=9?9:0);
+      beam([i/10,front,z],[i/10,back,z]);
+    }
+  }
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 654 548"><path d="'+members.join(' ')+'" fill="none" stroke="#555b62" stroke-width="2.65" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+}
 function deckStudy(){
   const section=el('section','','deck-preview');
   const stage=el('div','','deck-stage');
   stage.setAttribute('role','img');
   stage.setAttribute('aria-label',T('Zarechny waterfront deck: steel frame, timber joists and decking','הטיילת בזרצ׳ני: שלד פלדה, קורות עץ ולוחות מדרך'));
   const orbit=el('div','','deck-orbit');stage.append(orbit);
-  layers.forEach((src,i)=>{const image=new Image();image.alt='';image.draggable=false;image.src=src;image.className='part part-'+i;orbit.append(image)});
+  layers.forEach((src,i)=>{const image=new Image();image.alt='';image.draggable=false;image.src=i===0?steelFrameDrawing():src;image.className='part part-'+i;orbit.append(image)});
   const toolbar=el('div','','deck-toolbar'),title=el('h3',T('Zarechny waterfront','הטיילת בזרצ׳ני'));
   const toggle=el('button','','deck-toggle');toggle.type='button';
   let paused=false;
