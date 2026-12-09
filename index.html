@@ -40,7 +40,12 @@ body,dialog,.bar{background:var(--paper);color:var(--ink)}
 @media(prefers-reduced-motion:no-preference){
  .deck-orbit{animation:deck-turn 32s linear infinite;animation-play-state:paused}
  .deck-preview.visible:not(.paused) .deck-orbit{animation-play-state:running}
- .deck-stage .part,.hero figure .deck-stage .part{animation:none;transition:none;transform:translateZ(var(--height)) scaleY(2) translateY(var(--align))}
+ .deck-stage .part,.hero figure .deck-stage .part{animation:deck-assembly 16s ease-in-out infinite;animation-play-state:paused;transition:none}
+ .deck-preview.visible:not(.paused) .deck-stage .part{animation-play-state:running}
+ @keyframes deck-assembly{
+  0%,12%,100%{transform:translateZ(calc(var(--height) * .10)) scaleY(2) translateY(var(--align))}
+  46%,62%{transform:translateZ(var(--height)) scaleY(2) translateY(var(--align))}
+ }
  .deck-stage .part-0{--height:-8cqw;--align:-24%}
  .deck-stage .part-1{--height:0px;--align:-1%}
  .deck-stage .part-2{--height:8cqw;--align:23%}
